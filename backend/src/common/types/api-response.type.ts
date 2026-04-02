@@ -1,0 +1,31 @@
+export type ApiResponse<T> = {
+  code: number;
+  msg: string;
+  data: T;
+};
+
+// 错误码定义
+export enum ErrorCode {
+  // 通用
+  SUCCESS = 0,
+  PARAM_ERROR = 10001,
+  UNAUTHORIZED = 10002,
+  FORBIDDEN = 10003,
+  NOT_FOUND = 10004,
+
+  // 认证
+  EMAIL_EXISTS = 20001,
+  INVALID_CREDENTIALS = 20002,
+  INVALID_TOKEN = 20003,
+  INVALID_REFRESH_TOKEN = 20004,
+
+  // 业务
+  SESSION_NOT_FOUND = 30001,
+  CAPTURE_NOT_FOUND = 30002,
+  MARK_SAVE_FAILED = 30003,
+  ASSET_UPLOAD_FAILED = 30004,
+
+  // 同步
+  SYNC_FAILED = 40001,
+  UPLOAD_SIGN_FAILED = 40002,
+}

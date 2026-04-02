@@ -1,0 +1,65 @@
+{
+  "expo": {
+    "name": "SnapHighlight",
+    "slug": "snap-highlight",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "snaphighlight",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#131313"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.snaphighlight.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "SnapHighlight needs camera access to capture book pages.",
+        "NSPhotoLibraryUsageDescription": "SnapHighlight needs photo library access to import images."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#131313"
+      },
+      "package": "com.snaphighlight.app",
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow SnapHighlight to access your camera to capture pages."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow SnapHighlight to access your photos to import images."
+        }
+      ],
+      "expo-secure-store",
+      "expo-asset",
+      "expo-localization"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "snap-highlight"
+      }
+    }
+  }
+}

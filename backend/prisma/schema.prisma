@@ -1,0 +1,182 @@
+// SnapHighlight 后端 1.0 - Prisma Schema
+// 数据库: PostgreSQL
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ========================================
+// 枚举定义
+// ========================================
+
+enum LoginProvider {
+  EMAIL
+  APPLE
+}
+
+enum CaptureSourceType {
+  CAMERA
+  GALLERY
+}
+
+enum AssetType {
+  ORIGINAL
+  MARKED
+  THUMBNAIL
+}
+
+enum SyncStatus {
+  LOCAL
+  SYNCING
+  SYNCED
+  FAILED
+}
+
+// ========================================
+// 用户相关
+// ========================================
+
+model User {
+  id           String    @id @default(cuid())
+  email        String?   @unique
+  passwordHash String?
+  appleSub     String?   @unique
+  nickname     String?
+  avatarUrl    String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  deletedAt    DateTime?
+
+  // 关联
+  sessions      Session[]
+  captures      Capture[]
+  assets        Asset[]
+  refreshTokens RefreshToken[]
+  syncCursor    SyncCursor?
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id         String    @id @default(cuid())
+  userId     String
+  token      String    @unique
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  deviceInfo String?
+  createdAt  DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+// ========================================
+// Session 与 Capture
+// ========================================
+
+model Session {
+  id             String    @id @default(cuid())
+  userId         String
+  title          String?
+  startedAt      DateTime
+  endedAt        DateTime
+  coverCaptureId String?
+  captureCount   Int       @default(0)
+  sourceType     String?   // camera / gallery / share
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  captures Capture[]
+
+  @@index([userId, startedAt])
+  @@index([userId, updatedAt])
+  @@map("sessions")
+}
+
+model Capture {
+  id              String          @id @default(cuid())
+  userId          String
+  sessionId       String
+  sourceType      CaptureSourceType
+  originalAssetId String?
+  markedAssetId   String?
+  width           Int?
+  height          Int?
+  capturedAt      DateTime
+  syncStatus      SyncStatus      @default(SYNCED)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  deletedAt       DateTime?
+
+  user    User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  session Session      @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  markStroke MarkStroke?
+
+  @@index([userId, capturedAt])
+  @@index([sessionId, capturedAt])
+  @@map("captures")
+}
+
+model MarkStroke {
+  id             String   @id @default(cuid())
+  captureId      String   @unique
+  strokeDataJson Json     // 存储标记轨迹点位数组
+  color          String?
+  lineWidth      Float?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  capture Capture @relation(fields: [captureId], references: [id], onDelete: Cascade)
+
+  @@map("mark_strokes")
+}
+
+// ========================================
+// 资源管理
+// ========================================
+
+model Asset {
+  id         String    @id @default(cuid())
+  userId     String
+  bucket     String
+  objectKey  String
+  url        String
+  mimeType   String?
+  size       Int?
+  width      Int?
+  height     Int?
+  assetType  AssetType
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, assetType])
+  @@index([objectKey])
+  @@map("assets")
+}
+
+// ========================================
+// 同步
+// ========================================
+
+model SyncCursor {
+  id           String    @id @default(cuid())
+  userId       String    @unique
+  lastPulledAt DateTime?
+  lastPushedAt DateTime?
+  updatedAt    DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sync_cursors")
+}
